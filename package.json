@@ -1,0 +1,11 @@
+{
+  "name": "the-hallway",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "start": "npx serve . -p 3000"
+  },
+  "dependencies": {
+    "three": "^0.184.0"
+  }
+}

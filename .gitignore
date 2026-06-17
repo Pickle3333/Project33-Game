@@ -1,0 +1,6 @@
+node_modules/
+terminals/
+mcps/
+.DS_Store
+Thumbs.db
+*.log

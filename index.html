@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Hallway</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }
+    canvas { display: block; }
+    #overlay {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #000;
+      color: #5a1515;
+      font-family: Georgia, 'Times New Roman', serif;
+      cursor: pointer;
+      z-index: 10;
+      user-select: none;
+    }
+    #overlay.hidden { display: none; }
+    #overlay h1 {
+      font-size: 1.1rem;
+      font-weight: normal;
+      letter-spacing: 0.3em;
+      text-transform: lowercase;
+      margin-bottom: 1.5rem;
+      opacity: 0.7;
+    }
+    #overlay p {
+      font-size: 0.85rem;
+      opacity: 0.45;
+      letter-spacing: 0.15em;
+    }
+    #hud {
+      position: fixed;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      color: #aa5555;
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 0.8rem;
+      letter-spacing: 0.12em;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 5;
+      transition: opacity 1s;
+      line-height: 1.8;
+    }
+    #hud.visible { opacity: 0.75; }
+    #fx {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+    }
+    #vignette {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        ellipse 85% 75% at 50% 50%,
+        transparent 18%,
+        rgba(0, 0, 0, 0.55) 62%,
+        rgba(0, 0, 0, 0.92) 100%
+      );
+    }
+    #grain {
+      position: absolute;
+      inset: -50%;
+      opacity: 0.05;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      animation: grain 0.4s steps(2) infinite;
+    }
+    @keyframes grain {
+      0% { transform: translate(0, 0); }
+      50% { transform: translate(-3%, -2%); }
+      100% { transform: translate(2%, 3%); }
+    }
+  </style>
+</head>
+<body>
+  <div id="overlay">
+    <h1>the hallway</h1>
+    <p id="overlay-msg">click to enter</p>
+  </div>
+    <div id="fx"><div id="vignette"></div><div id="grain"></div></div>
+  <div id="hud">W A S D — move (character turns to face direction)<br>mouse — orbit camera<br>arrow keys — look (backup)<br>walk forward into the dark</div>
+  <script>
+    (function () {
+      const overlay = document.getElementById('overlay');
+      const msg = document.getElementById('overlay-msg');
+
+      if (location.protocol === 'file:') {
+        msg.textContent = 'double-click START GAME.bat in the project folder';
+        overlay.style.cursor = 'default';
+        return;
+      }
+
+      overlay.addEventListener('click', function () {
+        overlay.classList.add('hidden');
+        window.__gameEntered = true;
+        document.dispatchEvent(new Event('game-enter'));
+        const hud = document.getElementById('hud');
+        hud.classList.add('visible');
+        setTimeout(function () { hud.classList.remove('visible'); }, 12000);
+      });
+
+      window.addEventListener('error', function (e) {
+        overlay.classList.remove('hidden');
+        msg.textContent = 'error: ' + (e.message || 'game failed to load');
+        overlay.style.cursor = 'default';
+      });
+
+      window.addEventListener('unhandledrejection', function (e) {
+        overlay.classList.remove('hidden');
+        msg.textContent = 'error: ' + (e.reason?.message || e.reason || 'failed to load');
+        overlay.style.cursor = 'default';
+      });
+    })();
+  </script>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "/node_modules/three/build/three.module.js",
+      "three/addons/": "/node_modules/three/examples/jsm/"
+    }
+  }
+  </script>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
